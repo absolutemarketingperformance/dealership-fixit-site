@@ -90,6 +90,11 @@ async function toHubSpotCrm(r) {
   if (rest.length) props.lastname = rest.join(" ");
   if (r.company) props.company = r.company;
   if (r.phone) props.phone = r.phone;
+  // Guest, sponsor and contact forms: keep the full message on the contact and flag it for follow-up.
+  if (r.type !== "newsletter") {
+    props.message = `[${r.type}${r.topic ? " / " + r.topic : ""}${r.role ? " / " + r.role : ""}${r.budget ? " / " + r.budget : ""}] ${r.message || ""}${r.links ? "\nLinks: " + r.links : ""}`.trim().slice(0, 65000);
+    props.dealership_fixit_signup_source = `${r.type} form on ${r.page || "/"}`;
+  }
   const H = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   let res = await fetch("https://api.hubapi.com/crm/v3/objects/contacts", { method: "POST", headers: H, body: JSON.stringify({ properties: props }) });
   if (res.status === 409) {
