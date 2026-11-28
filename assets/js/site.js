@@ -195,6 +195,7 @@
       if (!r.ok) throw new Error(j.error || "Something went wrong.");
       msg.textContent = j.message || "Got it. Thanks, we will be in touch.";
       msg.classList.add("ok");
+      try { (window.dataLayer = window.dataLayer || []).push({ event: "fixit_form_submit", form_type: data.type, form_location: f.closest(".popup") ? "popup" : "page", page_path: location.pathname }); } catch (e) {}
       f.reset();
       if (data.type === "newsletter") { try { localStorage.setItem("fixit_popup", String(Date.now() + 365 * 864e5)); } catch (e) {} if (f.closest(".popup")) setTimeout(() => window.fixitPopupClose && window.fixitPopupClose(), 1800); }
     } catch (err) {

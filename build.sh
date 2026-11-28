@@ -6,9 +6,14 @@ cd "$(dirname "$0")"
 rm -rf dist && mkdir -p dist
 cp -r assets vercel.json dist/   # api/ stays at the repo root; Vercel runs it from there
 python3 - <<'PY'
-import re, glob, html, datetime
+import re, glob, html, datetime, os
 SITE = "https://dealershipfixit.com"
 head = open("_head.html").read()
+GTM = os.environ.get("GTM_CONTAINER_ID", "").strip()
+gtm_head = f"""<script>window.dataLayer=window.dataLayer||[];</script>
+<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM}');</script>""" if GTM else "<script>window.dataLayer=window.dataLayer||[];</script>"
+gtm_body = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>' if GTM else ""
+head = head.replace("<!--GTM-->", gtm_head)
 NOINDEX = {"404.html", "links.html"}
 urls = []
 for src in sorted(glob.glob("*.html")):
@@ -24,10 +29,13 @@ for src in sorted(glob.glob("*.html")):
     extra.append(f'<meta property="og:url" content="{url}">')
     if src in NOINDEX: extra.append('<meta name="robots" content="noindex,follow">')
     else: urls.append(url)
-    open(f"dist/{src}", "w").write(s.replace("<!--HEAD-->", head + "\n" + "\n".join(extra)))
+    out = s.replace("<!--HEAD-->", head + "\n" + "\n".join(extra))
+    if gtm_body: out = out.replace("<body>", "<body>\n" + gtm_body, 1)
+    open(f"dist/{src}", "w").write(out)
 today = datetime.date.today().isoformat()
 open("dist/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'daily' if u.endswith(('.com/', '/episodes', '/market')) else 'monthly'}</changefreq></url>\n" for u in urls) + "</urlset>\n")
 open("dist/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n")
+print(f"GTM: {GTM or 'off'}")
 print(f"built {len(urls)} indexable pages, sitemap and robots.txt into dist/")
 PY
