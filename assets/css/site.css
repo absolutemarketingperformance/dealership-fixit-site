@@ -91,7 +91,7 @@ body.has-video .sky{opacity:0}
 .hero-logo{width:min(560px,92%);height:auto;margin-bottom:14px;filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
 .brand img{width:40px;height:40px;border-radius:8px}
 /* Newsletter popup */
-.popup-wrap{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,2,15,.7);backdrop-filter:blur(6px)}
+.popup-wrap{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,2,15,.7);backdrop-filter:blur(6px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .popup-wrap.open{display:flex}
 .popup{width:min(520px,100%);background:linear-gradient(180deg,#140a2e,#0a0418);border:1px solid var(--pink);border-radius:18px;padding:30px 28px;position:relative;box-shadow:0 0 0 1px rgba(221,3,156,.3),0 0 60px rgba(80,52,213,.5);animation:pop .25s ease-out}
 @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
@@ -282,4 +282,9 @@ footer .legal{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255
   .mkt-table{font-size:.85rem}.mkt-table td,.mkt-table th{padding:10px 8px}
   .mkt-table td:nth-child(2),.mkt-table th:nth-child(2),.mkt-table td:nth-child(5),.mkt-table th:nth-child(5){display:none}
   .sponsors{flex-direction:column;align-items:stretch}.sponsor{min-width:0}
+}
+@media (max-width:640px){
+  .popup-wrap{align-items:flex-start;padding:12px}
+  .popup{padding:22px 18px;margin:8px 0 40px}.popup img{width:170px;margin-bottom:8px}.popup h3{font-size:1.15rem}.popup p{font-size:.88rem;margin-bottom:0}
+  .popup input,.popup button{font-size:16px}
 }

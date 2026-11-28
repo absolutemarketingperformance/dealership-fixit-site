@@ -167,6 +167,8 @@
     setTimeout(show, 9000);
     addEventListener("scroll", () => { if (scrollY > document.body.scrollHeight * 0.35) show(); }, { passive: true });
     document.addEventListener("mouseleave", e => { if (e.clientY <= 0) show(); });
+    // iOS fallback: a tap on the button that somehow does not fire submit still submits the form.
+    wrap.querySelector("button[type=submit]").addEventListener("click", e => { const f = e.target.closest("form"); if (f && !f.dataset.submitting) { e.preventDefault(); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); } });
     window.fixitPopupClose = close;
   })();
 
@@ -183,6 +185,8 @@
     const hutk = (document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/) || [])[1];
     if (hutk) data.hutk = hutk;
     if (data.website) return; // honeypot
+    if (f.dataset.submitting) return;
+    f.dataset.submitting = "1";
     btn && (btn.disabled = true);
     msg.className = "form-msg";
     try {
@@ -197,6 +201,7 @@
       msg.textContent = err.message || "Could not send. Email us instead.";
       msg.classList.add("err");
     } finally {
+      delete f.dataset.submitting;
       btn && (btn.disabled = false);
     }
   });
