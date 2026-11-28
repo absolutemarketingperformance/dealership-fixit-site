@@ -40,7 +40,7 @@ h3{font-size:1.15rem;font-family:var(--font-body);font-weight:700;letter-spacing
 h1,h2{text-transform:uppercase}
 /* Page titles: Overdrive Avenue Outline with the brand purple to white to pink fill, like the lettering set */
 h1,h2{font-family:"Overdrive Avenue Outline",var(--font-head);letter-spacing:.06em;line-height:1.1;color:#ece6ff;
-  text-shadow:0 0 1px #fff,0 0 10px rgba(221,3,156,.75),0 0 28px rgba(221,3,156,.45);padding-bottom:.08em;overflow-wrap:anywhere}
+  text-shadow:0 0 1px #fff,0 0 10px rgba(221,3,156,.75),0 0 28px rgba(221,3,156,.45);padding-bottom:.08em}
 h1{font-size:clamp(2.2rem,5.4vw,3.9rem)}
 h1 .script,h2 .script{color:var(--pink);text-shadow:0 0 12px rgba(221,3,156,.5)}
 h1 .grad,h2 .grad{color:var(--cyan);text-shadow:0 0 12px rgba(45,226,255,.5);background:none}
@@ -227,10 +227,10 @@ form.ff .hp{position:absolute;left:-9999px}
 
 /* Newsletter band */
 .band{background:linear-gradient(90deg,rgba(255,43,214,.18),rgba(123,44,255,.18));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.band .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding-top:36px;padding-bottom:36px}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:24px;align-items:center;padding-top:36px;padding-bottom:36px}
 @media (max-width:800px){.band .wrap{grid-template-columns:1fr}}
-.band form{display:flex;gap:10px;flex-wrap:wrap}
-.band input{padding:12px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(5,2,15,.7);color:#fff;min-width:260px;font:inherit}
+.band form{display:flex;gap:10px;flex-wrap:wrap;min-width:0}.band form .form-msg{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+.band input{padding:12px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(5,2,15,.7);color:#fff;min-width:0;flex:1 1 200px;font:inherit}
 
 /* Sponsors */
 .sponsors{display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center}
