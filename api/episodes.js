@@ -103,7 +103,21 @@ function merge(yt, pod) {
   const used = new Set();
   for (const v of yt) {
     const nv = norm(v.title);
-    const m = pod.find((p, i) => !used.has(i) && (norm(p.title) === nv || nv.includes(norm(p.title).slice(0, 40)) || norm(p.title).includes(nv.slice(0, 40))));
+    if (/#shorts/i.test(v.title + " " + v.description)) { out.push(shortEp(v)); continue; }
+    // Exact or prefix match first; otherwise the best word-overlap match published within 10 days.
+    let m = pod.find((p, i) => !used.has(i) && (norm(p.title) === nv || nv.includes(norm(p.title).slice(0, 40)) || norm(p.title).includes(nv.slice(0, 40))));
+    if (!m) {
+      const vt = new Date(v.published || 0).getTime();
+      let best = null, bestScore = 0;
+      pod.forEach((p, i) => {
+        if (used.has(i)) return;
+        const dt = Math.abs(new Date(p.published || 0).getTime() - vt);
+        if (dt > 10 * 864e5) return;
+        const s = similarity(nv, norm(p.title));
+        if (s > bestScore) { bestScore = s; best = p; }
+      });
+      if (bestScore >= 0.6) m = best;
+    }
     const ep = {
       id: v.youtubeId,
       title: v.title,
@@ -124,6 +138,19 @@ function merge(yt, pod) {
   pod.forEach((p, i) => { if (!used.has(i)) out.push({ id: p.guid || p.title, title: p.title, description: p.description, published: p.published, thumbnail: p.thumbnail, spotifyUrl: p.spotifyUrl, appleUrl: p.appleUrl, audioUrl: p.audioUrl, duration: p.duration, isShort: false }); });
   out.sort((a, b) => new Date(b.published || 0) - new Date(a.published || 0));
   return out.map(e => ({ ...e, segment: e.isShort ? "short" : classify(e.title, e.description) }));
+}
+
+function shortEp(v) {
+  return { id: v.youtubeId, title: v.title, description: v.description || "", published: v.published, thumbnail: v.thumbnail, youtubeId: v.youtubeId, youtubeUrl: `https://www.youtube.com/watch?v=${v.youtubeId}`, spotifyUrl: null, appleUrl: null, audioUrl: null, duration: null, isShort: true };
+}
+
+// Share of meaningful words (4+ letters) that two titles have in common.
+function similarity(a, b) {
+  const words = s => new Set(s.split(" ").filter(w => w.length >= 4 && !/^(with|that|this|from|your|what|when|they|them|have|more|than|ever|into|about)$/.test(w)));
+  const A = words(a), B = words(b);
+  if (!A.size || !B.size) return 0;
+  let hit = 0; A.forEach(w => { if (B.has(w)) hit++; });
+  return hit / Math.min(A.size, B.size);
 }
 
 // Title decides first. The description only breaks ties, since show notes mention every segment.
