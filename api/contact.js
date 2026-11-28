@@ -113,11 +113,23 @@ async function toHubSpotCrm(r) {
 async function toEmail(r) {
   const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
   if (!key || !to) return false;
-  const lines = Object.entries(r).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+  const labels = { newsletter: "New newsletter subscriber", guest: "Guest pitch", sponsor: "Sponsor inquiry", contact: "Contact form" };
+  const esc = v => String(v).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const rows = [["Name", r.name], ["Email", r.email], ["Company", r.company], ["Phone", r.phone], ["Role", r.role], ["Reason / topic", r.topic], ["Budget", r.budget], ["Links", r.links], ["Page", r.page]].filter(([, v]) => v);
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:600px;color:#111">
+    <h2 style="margin:0 0 4px;color:#DD039C">${labels[r.type] || "Form submission"}</h2>
+    <p style="margin:0 0 16px;color:#666;font-size:13px">dealershipfixit.com &middot; ${new Date(r.created_at).toLocaleString("en-US", { timeZone: "America/Phoenix" })} AZ</p>
+    <table style="border-collapse:collapse;font-size:15px">${rows.map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#666;vertical-align:top">${k}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
+    ${r.message ? `<p style="margin:18px 0 6px;color:#666;font-size:13px">Message</p><div style="padding:14px;background:#f5f3fa;border-left:4px solid #5034D5;white-space:pre-wrap;font-size:15px">${esc(r.message)}</div>` : ""}
+    <p style="margin:20px 0 0;font-size:13px;color:#666">Reply to this email to answer ${esc(r.name || r.email)} directly. Contact is tagged in HubSpot as a Dealership fiXit subscriber.</p>
+  </div>`;
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + (r.message ? `\n\nMessage:\n${r.message}` : "");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.FROM_EMAIL || "Dealership fiXit <onboarding@resend.dev>", to: [to], reply_to: r.email, subject: `[fiXit ${r.type}] ${r.name || r.email}`, text: lines })
+    body: JSON.stringify({ from: process.env.FROM_EMAIL || "Dealership fiXit <onboarding@resend.dev>", to: [to], reply_to: r.email, subject: `${labels[r.type] || "Form"}: ${r.name || r.email}${r.company ? " (" + r.company + ")" : ""}`, html, text })
   });
+  const body = await res.text();
+  console.log("resend", res.status, body.slice(0, 200));
   if (!res.ok) throw new Error("resend " + res.status);
   return true;
 }
