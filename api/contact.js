@@ -2,6 +2,7 @@
 // Delivery options (set any that apply as Vercel env vars):
 //   SUPABASE_URL + SUPABASE_SERVICE_KEY  -> inserts into table fixit_submissions
 //   HUBSPOT_PORTAL_ID + HUBSPOT_FORM_GUID -> submits to a HubSpot form (email, firstname, lastname, company, phone, message)
+//   HUBSPOT_TOKEN                          -> private app token; creates/updates the contact directly in the CRM with the subscriber flag
 //   RESEND_API_KEY + NOTIFY_EMAIL          -> emails Jacob a copy
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
@@ -25,9 +26,9 @@ module.exports = async (req, res) => {
     hutk: clip(body.hutk, 80)
   };
 
-  const results = await Promise.allSettled([toSupabase(record), toHubSpot(record), toEmail(record)]);
+  const results = await Promise.allSettled([toSupabase(record), toHubSpot(record), toEmail(record), toHubSpotCrm(record)]);
   const delivered = results.some(r => r.status === "fulfilled" && r.value === true);
-  const outcome = results.map((r, i) => ["supabase", "hubspot", "email"][i] + ":" + (r.status === "fulfilled" ? (r.value ? "ok" : "skip") : "fail " + (r.reason && r.reason.message))).join(" ");
+  const outcome = results.map((r, i) => ["supabase", "hubspot", "email", "hubspot_crm"][i] + ":" + (r.status === "fulfilled" ? (r.value ? "ok" : "skip") : "fail " + (r.reason && r.reason.message))).join(" ");
   console.log(delivered ? "fixit_submission_ok" : "fixit_submission", outcome, JSON.stringify({ type: record.type, email: record.email, page: record.page }));
 
   const msgs = {
@@ -76,6 +77,31 @@ async function toHubSpot(r) {
   const text = await res.text();
   console.log("hubspot_forms", res.status, variant, text.slice(0, 300));
   if (!res.ok) throw new Error("hubspot " + res.status + " " + text.slice(0, 200));
+  return true;
+}
+
+// Direct CRM create/update with a private app token (HUBSPOT_TOKEN). Bypasses form spam filtering entirely.
+async function toHubSpotCrm(r) {
+  const token = process.env.HUBSPOT_TOKEN;
+  if (!token) return false;
+  const [firstname, ...rest] = (r.name || "").split(" ");
+  const props = { email: r.email, dealership_fixit_subscriber: "true", dealership_fixit_signup_source: `${r.type} form on ${r.page || "/"}` };
+  if (firstname) props.firstname = firstname;
+  if (rest.length) props.lastname = rest.join(" ");
+  if (r.company) props.company = r.company;
+  if (r.phone) props.phone = r.phone;
+  const H = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  let res = await fetch("https://api.hubapi.com/crm/v3/objects/contacts", { method: "POST", headers: H, body: JSON.stringify({ properties: props }) });
+  if (res.status === 409) {
+    const text = await res.text();
+    const id = (text.match(/Existing ID:\s*(\d+)/) || [])[1];
+    if (!id) throw new Error("hubspot_crm 409 no id");
+    delete props.email;
+    res = await fetch(`https://api.hubapi.com/crm/v3/objects/contacts/${id}`, { method: "PATCH", headers: H, body: JSON.stringify({ properties: props }) });
+  }
+  const text = await res.text();
+  console.log("hubspot_crm", res.status, text.slice(0, 200));
+  if (!res.ok) throw new Error("hubspot_crm " + res.status + " " + text.slice(0, 200));
   return true;
 }
 
