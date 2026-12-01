@@ -14,7 +14,6 @@
     motohunt: "https://dealers.motohunt.com/fixit?utm_source=site&utm_medium=referral&utm_campaign=dealership_fixit",
     isc: "https://www.internetsalescoaching.com/?utm_source=site&utm_medium=referral&utm_campaign=dealership_fixit",
     amp: "https://www.absolutemarketingperformance.com/?utm_source=site&utm_medium=referral&utm_campaign=dealership_fixit",
-    zii: "https://ziidms.com/fixit"
   };
   window.FIXIT_LINKS = LINKS;
 
@@ -127,7 +126,6 @@
         <li><a href="${LINKS.motohunt}" target="_blank" rel="noopener">List inventory free on MotoHunt</a></li>
         <li><a href="${LINKS.isc}" target="_blank" rel="noopener">Free sales resources</a></li>
         <li><a href="${LINKS.amp}" target="_blank" rel="noopener">AMP Digital marketing</a></li>
-        <li><a href="${LINKS.zii}" target="_blank" rel="noopener">Zii DMS (sponsor)</a></li>
       </ul></div>
     </div>
     <p class="disclaimer" style="margin-top:30px">Dealership fiXit is an independent podcast. Opinions are those of the host and guests and do not represent any employer, manufacturer, or sponsor. Market data is shown for information only and is not investment advice. Some links are to sponsors or companies the host works with. Nothing here is legal, tax, or financial advice. Check with your own advisors before you act.</p>
