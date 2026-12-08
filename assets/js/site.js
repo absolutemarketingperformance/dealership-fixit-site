@@ -195,7 +195,7 @@
       msg.classList.add("ok");
       try { (window.dataLayer = window.dataLayer || []).push({ event: "fixit_form_submit", form_type: data.type, form_location: f.closest(".popup") ? "popup" : "page", page_path: location.pathname }); } catch (e) {}
       f.reset();
-      if (data.type === "newsletter") { try { localStorage.setItem("fixit_popup", String(Date.now() + 365 * 864e5)); } catch (e) {} if (f.closest(".popup")) setTimeout(() => window.fixitPopupClose && window.fixitPopupClose(), 1800); }
+      if (data.type === "newsletter") { try { localStorage.setItem("fixit_popup", String(Date.now() + 365 * 864e5)); } catch (e) {} if (f.closest(".popup")) setTimeout(() => window.fixitPopupClose && window.fixitPopupClose(), 4500); }
     } catch (err) {
       msg.textContent = err.message || "Could not send. Email us instead.";
       msg.classList.add("err");
