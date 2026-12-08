@@ -9,9 +9,13 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
-  // Honeypot: bots fill every field. A real browser never autofills a field with this name.
-  if (body.xq_leave_blank) { console.log("fixit_honeypot", JSON.stringify({ email: body.email })); return res.status(200).json({ message: "Thanks." }); }
-  delete body.xq_leave_blank;
+  // Bot check: the page script stamps the load time; a real person takes at least 2 seconds to fill a form.
+  const loaded = Number(body.t);
+  if (!loaded || Date.now() - loaded < 2000 || Date.now() - loaded > 6 * 3600 * 1000) {
+    console.log("fixit_botcheck", JSON.stringify({ email: body.email, t: body.t }));
+    return res.status(200).json({ message: "Thanks." });
+  }
+  delete body.t;
 
   const type = String(body.type || "contact").slice(0, 30);
   const email = String(body.email || "").trim().toLowerCase();

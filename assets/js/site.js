@@ -149,7 +149,6 @@
       <form data-fixit="newsletter" novalidate>
         <input type="text" name="name" placeholder="First name" required aria-label="First name" autocomplete="given-name">
         <input type="email" name="email" placeholder="you@yourdealership.com" required aria-label="Email" autocomplete="email">
-        <input class="hp" type="text" name="xq_leave_blank" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <button class="btn btn-pink" type="submit" style="justify-content:center">Send me the Rundown + the free playbook</button>
         <div class="form-msg"></div>
         <small>No spam. Unsubscribe any time.</small>
@@ -182,7 +181,7 @@
     data.page = location.pathname;
     const hutk = (document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/) || [])[1];
     if (hutk) data.hutk = hutk;
-    // Honeypot is judged server side only, so a browser autofill never silently drops a real person.
+    data.t = String(PAGE_LOADED); // bot check: real browsers run this script and take a few seconds
     if (f.dataset.submitting) return;
     f.dataset.submitting = "1";
     btn && (btn.disabled = true);
@@ -191,11 +190,9 @@
       const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Something went wrong.");
-      msg.textContent = j.message || "Got it. Thanks, we will be in touch.";
-      msg.classList.add("ok");
       try { (window.dataLayer = window.dataLayer || []).push({ event: "fixit_form_submit", form_type: data.type, form_location: f.closest(".popup") ? "popup" : "page", page_path: location.pathname }); } catch (e) {}
-      f.reset();
-      if (data.type === "newsletter") { try { localStorage.setItem("fixit_popup", String(Date.now() + 365 * 864e5)); } catch (e) {} if (f.closest(".popup")) setTimeout(() => window.fixitPopupClose && window.fixitPopupClose(), 4500); }
+      if (data.type === "newsletter") { try { localStorage.setItem("fixit_popup", String(Date.now() + 365 * 864e5)); } catch (e) {} }
+      showSuccess(f, data);
     } catch (err) {
       msg.textContent = err.message || "Could not send. Email us instead.";
       msg.classList.add("err");
@@ -204,6 +201,33 @@
       btn && (btn.disabled = false);
     }
   });
+
+  const PAGE_LOADED = Date.now();
+
+  // Replace a submitted form with a real confirmation, not a one-line "thanks".
+  function showSuccess(f, data) {
+    const first = (data.name || "").trim().split(" ")[0];
+    const hi = first ? `You're in, ${first}.` : "You're in.";
+    const COPY = {
+      newsletter: { h: hi, p: "The Ultimate Used Inventory Playbook is on its way to your inbox. The first Rundown lands before your Monday meeting.", a: ["Watch the latest episode", "/episodes"], b: ["Subscribe on YouTube", LINKS.youtube + "?sub_confirmation=1"] },
+      guest: { h: first ? `Got it, ${first}.` : "Got it.", p: "Jacob reads every pitch himself and books guests a few weeks out. If it is a fit, you will hear back within a week.", a: ["Hear past guests", "/episodes?s=interview"], b: ["Back to the show", "/"] },
+      sponsor: { h: first ? `Thanks, ${first}.` : "Thanks.", p: "The sponsor kit and open dates are coming your way within two business days.", a: ["See who listens", "/sponsor"], b: ["Watch an episode", "/episodes"] },
+      contact: { h: first ? `Got it, ${first}.` : "Got it.", p: "Your note is in Jacob's inbox. Expect a reply soon.", a: ["Newest episodes", "/episodes"], b: ["Back home", "/"] }
+    };
+    const c = COPY[data.type] || COPY.contact;
+    const inPopup = !!f.closest(".popup");
+    const panel = el(`<div class="form-success" role="status">
+      <div class="check" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg></div>
+      <h3>${c.h}</h3>
+      <p>${c.p}</p>
+      <div class="acts"><a class="btn btn-pink btn-sm" href="${c.a[1]}">${c.a[0]}</a><a class="btn btn-ghost btn-sm" href="${c.b[1]}" ${c.b[1].startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${c.b[0]}</a></div>
+      ${inPopup ? '<button type="button" class="btn-link">Close</button>' : ""}
+    </div>`);
+    f.replaceWith(panel);
+    const x = panel.querySelector(".btn-link");
+    if (x) x.addEventListener("click", () => window.fixitPopupClose && window.fixitPopupClose());
+    if (inPopup) { const pp = panel.closest(".popup"); pp && pp.querySelectorAll("h3#popupTitle, .popup > p, .popup > img").forEach(n => n.remove()); }
+  }
 
   async function loadTicker() {
     const track = document.getElementById("tickerTrack");

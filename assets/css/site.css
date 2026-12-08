@@ -288,3 +288,13 @@ footer .legal{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255
   .popup{padding:22px 18px;margin:8px 0 40px}.popup img{width:170px;margin-bottom:8px}.popup h3{font-size:1.15rem}.popup p{font-size:.88rem;margin-bottom:0}
   .popup input,.popup button{font-size:16px}
 }
+
+/* Form success state */
+.form-success{text-align:center;padding:22px 10px 8px;animation:popin .35s ease}
+.form-success .check{color:#4ade80;margin:0 auto 10px;filter:drop-shadow(0 0 14px rgba(74,222,128,.55))}
+.form-success h3{font-size:1.5rem;margin:0 0 8px;color:#fff}
+.form-success p{color:var(--muted);margin:0 auto 18px;max-width:420px;line-height:1.5}
+.form-success .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.form-success .btn-link{margin-top:14px;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline}
+.band .form-success{text-align:left;padding:0}.band .form-success .check{margin:0 0 8px}.band .form-success .acts{justify-content:flex-start}.band .form-success p{margin-left:0}
+@keyframes popin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
