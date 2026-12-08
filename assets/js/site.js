@@ -149,7 +149,7 @@
       <form data-fixit="newsletter" novalidate>
         <input type="text" name="name" placeholder="First name" required aria-label="First name" autocomplete="given-name">
         <input type="email" name="email" placeholder="you@yourdealership.com" required aria-label="Email" autocomplete="email">
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">
+        <input class="hp" type="text" name="xq_leave_blank" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <button class="btn btn-pink" type="submit" style="justify-content:center">Send me the Rundown + the free playbook</button>
         <div class="form-msg"></div>
         <small>No spam. Unsubscribe any time.</small>
@@ -182,7 +182,7 @@
     data.page = location.pathname;
     const hutk = (document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/) || [])[1];
     if (hutk) data.hutk = hutk;
-    if (data.website) return; // honeypot
+    // Honeypot is judged server side only, so a browser autofill never silently drops a real person.
     if (f.dataset.submitting) return;
     f.dataset.submitting = "1";
     btn && (btn.disabled = true);

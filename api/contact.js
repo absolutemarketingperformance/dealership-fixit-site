@@ -9,7 +9,9 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
-  if (body.website) return res.status(200).json({ message: "Thanks." }); // honeypot
+  // Honeypot: bots fill every field. A real browser never autofills a field with this name.
+  if (body.xq_leave_blank) { console.log("fixit_honeypot", JSON.stringify({ email: body.email })); return res.status(200).json({ message: "Thanks." }); }
+  delete body.xq_leave_blank;
 
   const type = String(body.type || "contact").slice(0, 30);
   const email = String(body.email || "").trim().toLowerCase();
