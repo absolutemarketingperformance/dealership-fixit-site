@@ -16,10 +16,11 @@ gtm_body = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=
 head = head.replace("<!--GTM-->", gtm_head)
 NOINDEX = {"404.html", "links.html"}
 urls = []
-for src in sorted(glob.glob("*.html")):
+os.makedirs("dist/news", exist_ok=True)
+for src in sorted(glob.glob("*.html") + glob.glob("news/*.html")):
     if src.startswith("_"): continue
     s = open(src).read()
-    slug = "" if src == "index.html" else src[:-5]
+    slug = "" if src == "index.html" else ("news" if src == "news/index.html" else src[:-5])
     url = f"{SITE}/{slug}"
     title = re.search(r"<title>(.*?)</title>", s, re.S)
     desc = re.search(r'<meta name="description" content="(.*?)"', s, re.S)
@@ -31,10 +32,12 @@ for src in sorted(glob.glob("*.html")):
     else: urls.append(url)
     out = s.replace("<!--HEAD-->", head + "\n" + "\n".join(extra))
     if gtm_body: out = out.replace("<body>", "<body>\n" + gtm_body, 1)
+    if src.startswith("news/") and src != "news/index.html":
+        out = out.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
     open(f"dist/{src}", "w").write(out)
 today = datetime.date.today().isoformat()
 open("dist/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'daily' if u.endswith(('.com/', '/episodes', '/market')) else 'monthly'}</changefreq></url>\n" for u in urls) + "</urlset>\n")
+    "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'daily' if u.endswith(('.com/', '/episodes', '/market', '/news')) else 'monthly'}</changefreq></url>\n" for u in urls) + "</urlset>\n")
 open("dist/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n")
 print(f"GTM: {GTM or 'off'}")
 print(f"built {len(urls)} indexable pages, sitemap and robots.txt into dist/")

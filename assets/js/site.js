@@ -37,6 +37,7 @@
     ["/", "Home"],
     ["/episodes", "Episodes"],
     ["/market", "Market Tracker"],
+    ["/news", "News"],
     ["/start-here", "Start Here"],
     ["/about", "About"],
     ["/guest", "Be a Guest"],
@@ -72,7 +73,7 @@
     </a>
     <button class="burger" aria-label="Menu" aria-expanded="false">☰</button>
     <nav>
-      ${NAV.map(([h, l]) => `<a href="${h}" ${page === h ? 'class="active"' : ""}>${l}</a>`).join("")}
+      ${NAV.map(([h, l]) => `<a href="${h}" ${page === h || (h !== "/" && page.startsWith(h + "/")) ? 'class="active"' : ""}>${l}</a>`).join("")}
       <a class="btn btn-pink btn-sm" href="${LINKS.youtube}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
     </nav>
   </div></header>`);
@@ -115,6 +116,7 @@
         <li><a href="/episodes?s=ai">AI This Month</a></li>
       </ul></div>
       <div><h4>Show</h4><ul>
+        <li><a href="/news">Dealer news articles</a></li>
         <li><a href="/start-here">Start here</a></li>
         <li><a href="/about">About Jacob</a></li>
         <li><a href="/market">Market tracker</a></li>
